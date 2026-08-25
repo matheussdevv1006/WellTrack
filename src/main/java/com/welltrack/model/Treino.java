@@ -1,5 +1,53 @@
 package com.welltrack.model;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+
+
+@Entity
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Table(name = "treino")
 public class Treino {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;//chave primaria
+    
+    @ManyToOne
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;//chave segundaria
+
+    @ManyToOne
+    @JoinColumn(name = "tipo_treino_id", nullable = false)
+    private TipoTreino tipoTreino;
+
+    @NotNull(message = "A duração do treino é obrigatória")
+    @Positive(message = "A duração deve ser maior que zero")
+    @Column(nullable = false)
+    private Double duracao;
+
+    @NotNull(message = "A data e horário do treino são obrigatórios")
+    @Column(nullable = false)
+    private LocalDateTime dataHora;
+
+    @Column(nullable = false)
+    @Positive(message = "as calorias tem que ser positivas")
+    private Double caloriasGastas;
+
+    @Column(length = 500)
+    private String observacao;
+ 
 }
