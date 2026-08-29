@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "treino")
+@Table(name = "Treino")
 public class Treino {
 
     @Id
@@ -37,7 +38,7 @@ public class Treino {
     @NotNull(message = "A duração do treino é obrigatória")
     @Positive(message = "A duração deve ser maior que zero")
     @Column(nullable = false)
-    private Double duracao;
+    private BigDecimal duracao;
 
     @NotNull(message = "A data e horário do treino são obrigatórios")
     @Column(nullable = false)
@@ -45,7 +46,7 @@ public class Treino {
 
     @Column(nullable = false)
     @Positive(message = "as calorias tem que ser positivas")
-    private Double caloriasGastas;
+    private BigDecimal caloriasGastas;
 
     @Column(length = 500)
     private String observacao;

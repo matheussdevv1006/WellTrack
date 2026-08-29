@@ -1,5 +1,7 @@
 package com.welltrack.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,7 +22,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "tipo_treino")
+@Table(name = "TipoTreino")
 public class TipoTreino {
 
     @Id
@@ -34,7 +36,7 @@ public class TipoTreino {
     @NotNull(message = "As calorias por hora são obrigatórias")
     @Positive(message = "As calorias por hora devem ser maiores que zero")
     @Column(nullable = false)
-    private Double caloriasPorHora;
+    private BigDecimal caloriasPorHora;
 
 
     

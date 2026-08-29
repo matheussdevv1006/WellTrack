@@ -29,7 +29,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "tb_alimentacao") // Recomendado usar tb_ no nome das tabelas
+@Table(name = "Alimentacao") // Recomendado usar tb_ no nome das tabelas
 public class Alimentacao {
 
     @Id
@@ -53,7 +53,7 @@ public class Alimentacao {
     @Column(nullable = true)
     private String observacao;
 
-    // Relacionamento 1:N com ItemAlimentacao
+    
     @OneToMany(mappedBy = "alimentacao", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemAlimentacao> itens = new ArrayList<>();
 }

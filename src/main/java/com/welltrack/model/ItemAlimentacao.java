@@ -1,5 +1,7 @@
 package com.welltrack.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -38,5 +40,5 @@ public class ItemAlimentacao {
     @NotNull(message = "A quantidade é obrigatória")
     @Positive(message = "A quantidade deve ser maior que zero")
     @Column(nullable = false)
-    private Double quantidade;
+    private BigDecimal quantidade;
 }

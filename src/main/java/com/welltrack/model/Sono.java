@@ -25,7 +25,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "tb_sono") // Boa prática: usar prefixo ou caixa baixa no nome da tabela
+@Table(name = "Sono") // Boa prática: usar prefixo ou caixa baixa no nome da tabela
 public class Sono {
 
     @Id

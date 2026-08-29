@@ -1,5 +1,7 @@
 package com.welltrack.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,7 +22,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "tb_alimento")
+@Table(name = "Alimento")
 public class Alimento {
 
     @Id
@@ -39,24 +41,24 @@ public class Alimento {
     @NotNull(message = "As calorias são obrigatórias")
     @PositiveOrZero(message = "As calorias não podem ser negativas")
     @Column(nullable = false)
-    private Double calorias100g;
+    private BigDecimal calorias100g;
 
     @NotNull(message = "A quantidade de proteínas é obrigatória")
     @PositiveOrZero(message = "A proteína não pode ser negativa")
     @Column(nullable = false)
-    private Double proteinas100g;
+    private BigDecimal proteinas100g;
 
     @NotNull(message = "A quantidade de carboidratos é obrigatória")
     @PositiveOrZero(message = "O carboidrato não pode ser negativo")
     @Column(nullable = false)
-    private Double carboidratos100g;
+    private BigDecimal carboidratos100g;
 
     @NotNull(message = "A quantidade de gorduras é obrigatória")
     @PositiveOrZero(message = "A gordura não pode ser negativa")
     @Column(nullable = false)
-    private Double gorduras100g;
+    private BigDecimal gorduras100g;
 
     @PositiveOrZero(message = "As fibras não podem ser negativas")
     @Column(nullable = true)
-    private Double fibras100g; // Campo opcional (nullable = true)
+    private BigDecimal fibras100g; // Campo opcional (nullable = true)
 }

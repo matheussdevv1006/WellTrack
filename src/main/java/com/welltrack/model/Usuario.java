@@ -2,6 +2,8 @@ package com.welltrack.model;
 
 
 
+import java.math.BigDecimal;
+
 import com.welltrack.Enum.Acesso;
 import com.welltrack.Enum.Status;
 
@@ -31,7 +33,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "usuario")
+@Table(name = "Usuario")
 public class Usuario {
 
     @Id
@@ -66,7 +68,12 @@ public class Usuario {
     @NotNull(message = "O peso é obrigatório")
     @Positive(message = "O peso deve ser maior que zero")
     @Column(nullable = false)
-    private Double peso;
+    private BigDecimal peso;
+    
+    @NotNull(message = "O altura é obrigatório")
+    @Positive(message = "O altura deve ser maior que zero")
+    @Column(nullable = false)
+    private BigDecimal altura;
 
     @NotBlank(message = "A senha é obrigatória")
     @Size(
