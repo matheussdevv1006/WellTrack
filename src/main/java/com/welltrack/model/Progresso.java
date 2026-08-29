@@ -13,7 +13,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -49,8 +48,11 @@ public class Progresso {
 
     @PositiveOrZero(message = "As horas de sono não podem ser negativas")
     @Column(nullable = false)
+    @PositiveOrZero
     private Double horasSono; 
 
     @Column(length = 500)
     private String observacoes; 
+    
+    //
 }

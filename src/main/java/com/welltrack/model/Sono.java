@@ -56,4 +56,5 @@ public class Sono {
     )
     @Column(nullable = true)
     private String descricao;
+    //descricao, data, horaacodou, horadormiu, qualidadesono, usuario
 }

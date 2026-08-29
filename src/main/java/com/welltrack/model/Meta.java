@@ -50,4 +50,6 @@ public class Meta {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StatusMeta status; //  EM_ANDAMENTO, CONCLUIDA, CANCELADA
+    
+    //statusmeta, meta por mata, todos as meta por usuario
 }

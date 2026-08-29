@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -17,6 +19,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.welltrack.Enum.Categoria;
 
 @Data
 @AllArgsConstructor
@@ -34,9 +37,10 @@ public class Alimento {
     @Column(nullable = false, length = 100)
     private String nome;
 
-    @NotBlank(message = "A categoria é obrigatória")
+    @NotNull(message = "A categoria é obrigatória")
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private String categoria; // Ex: "Proteínas", "Grãos", "Frutas"
+    private Categoria categoria; // "Proteínas", "Grãos", "Frutas"
 
     @NotNull(message = "As calorias são obrigatórias")
     @PositiveOrZero(message = "As calorias não podem ser negativas")
