@@ -56,5 +56,5 @@ public class Treino {
     @Column(length = 500)
     private String observacao;
  
-    //usuario tipotreino duracao dathora caloriagastas
+    
 }

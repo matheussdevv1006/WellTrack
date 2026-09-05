@@ -1,5 +1,6 @@
 package com.welltrack.dto.treino;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -11,16 +12,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TreinoRequestDTO {
-	 	@NotNull(message = "O tipo de treino é obrigatório")
-	    private Long tipoTreinoId;
+    @NotNull(message = "O tipo de treino é obrigatório")
+    private Long tipoTreinoId;
 
-	    @NotNull(message = "A duração é obrigatória")
-	    @Positive(message = "A duração deve ser maior que zero")
-	    private Integer duracaoMinutos;
+    @NotNull(message = "A duração é obrigatória")
+    @Positive(message = "A duração deve ser maior que zero")
+    private BigDecimal duracao;
 
-	    @NotNull(message = "A data e hora são obrigatórias")
-	    private LocalDateTime dataHora;
+    @NotNull(message = "A data e hora são obrigatórias")
+    private LocalDateTime dataHora;
 
-	    private String observacao;
-
+    private String observacao;
 }

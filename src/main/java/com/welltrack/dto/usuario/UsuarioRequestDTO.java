@@ -1,5 +1,7 @@
 package com.welltrack.dto.usuario;
 
+import java.math.BigDecimal;
+
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,7 +24,7 @@ public class UsuarioRequestDTO {
 
 	    @NotNull(message = "O peso é obrigatório")
 	    @Positive(message = "O peso deve ser maior que zero")
-	    private Double peso;
+	    private BigDecimal peso;
 
 	    @NotBlank(message = "A senha é obrigatória")
 	    @Size(min = 6, message = "A senha deve possuir pelo menos 6 caracteres")

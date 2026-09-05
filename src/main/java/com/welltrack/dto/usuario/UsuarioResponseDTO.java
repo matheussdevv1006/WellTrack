@@ -1,5 +1,7 @@
 package com.welltrack.dto.usuario;
 
+import java.math.BigDecimal;
+
 import com.welltrack.Enum.Acesso;
 import com.welltrack.Enum.Status;
 
@@ -15,7 +17,7 @@ public class UsuarioResponseDTO {
 	    private String nome;
 	    private String email;
 	    private Integer idade;
-	    private Double peso;
+	    private BigDecimal peso;
 	    private Acesso acesso;
 	    private Status status;
 }
