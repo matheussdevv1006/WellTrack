@@ -1,16 +1,15 @@
 package com.welltrack.service;
 
-
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.welltrack.Enum.Acesso;
 import com.welltrack.Enum.Status;
-import com.welltrack.dto.usuario.UsuarioRequestDTO;
+import com.welltrack.dto.usuario.UsuarioCreateRequestDTO;
+import com.welltrack.dto.usuario.UsuarioUpdateRequestDTO;
 import com.welltrack.dto.usuario.UsuarioResponseDTO;
 import com.welltrack.model.Usuario;
 import com.welltrack.repository.UsuarioRepository;
@@ -18,14 +17,17 @@ import com.welltrack.repository.UsuarioRepository;
 @Service
 public class UsuarioService {
 
-    @Autowired
-    private UsuarioRepository repository;
+    private final UsuarioRepository repository;
+    private final PasswordEncoder encoder;
 
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder encoder) {
+        this.repository = repository;
+        this.encoder = encoder;
+    }
 
-    // CADASTRAR USUÁRIO
+    // CADASTRAR USUÁRIO - Usa o UsuarioCreateRequestDTO (senha obrigatória)
     @Transactional
-    public UsuarioResponseDTO cadastrarUsuario(UsuarioRequestDTO dados) {
+    public UsuarioResponseDTO cadastrarUsuario(UsuarioCreateRequestDTO dados) {
 
         if (repository.findByEmail(dados.getEmail()).isPresent()) {
             throw new RuntimeException("Já existe um usuário com esse e-mail.");
@@ -37,6 +39,7 @@ public class UsuarioService {
         usuario.setEmail(dados.getEmail());
         usuario.setIdade(dados.getIdade());
         usuario.setPeso(dados.getPeso());
+        usuario.setAltura(dados.getAltura());
 
         // Criptografa a senha antes de salvar
         usuario.setSenha(encoder.encode(dados.getSenha()));
@@ -47,20 +50,11 @@ public class UsuarioService {
 
         Usuario usuarioSalvo = repository.save(usuario);
 
-        return new UsuarioResponseDTO(
-                usuarioSalvo.getId(),
-                usuarioSalvo.getNome(),
-                usuarioSalvo.getEmail(),
-                usuarioSalvo.getIdade(),
-                usuarioSalvo.getPeso(),
-                usuarioSalvo.getAcesso(),
-                usuarioSalvo.getStatus()
-        );   
-        
+        return converterParaResponse(usuarioSalvo);
     }
-    
-    
- // BUSCAR USUÁRIO POR ID
+
+    // BUSCAR USUÁRIO POR ID
+    @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorId(Long id) {
 
         Usuario usuario = repository.findById(id)
@@ -72,6 +66,7 @@ public class UsuarioService {
     }
 
     // BUSCAR USUÁRIO POR E-MAIL
+    @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorEmail(String email) {
 
         Usuario usuario = repository.findByEmail(email)
@@ -82,8 +77,8 @@ public class UsuarioService {
         return converterParaResponse(usuario);
     }
 
-
     // LISTAR TODOS OS USUÁRIOS
+    @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarTodos() {
 
         List<Usuario> usuarios = repository.findAll();
@@ -93,16 +88,16 @@ public class UsuarioService {
                 .toList();
     }
 
-    // ATUALIZAR USUÁRIO
+    // ATUALIZAR USUÁRIO - Usa o UsuarioUpdateRequestDTO (senha opcional)
     @Transactional
-    public UsuarioResponseDTO atualizarUsuario(Long id, UsuarioRequestDTO dados) {
+    public UsuarioResponseDTO atualizarUsuario(Long id, UsuarioUpdateRequestDTO dados) {
 
         Usuario usuario = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Usuário não encontrado.")
                 );
 
-        if (!usuario.getEmail().equals(dados.getEmail())
+        if (!usuario.getEmail().equalsIgnoreCase(dados.getEmail())
                 && repository.findByEmail(dados.getEmail()).isPresent()) {
 
             throw new RuntimeException("Já existe um usuário com esse e-mail.");
@@ -112,7 +107,9 @@ public class UsuarioService {
         usuario.setEmail(dados.getEmail());
         usuario.setIdade(dados.getIdade());
         usuario.setPeso(dados.getPeso());
+        usuario.setAltura(dados.getAltura());
 
+        // Atualiza a senha SOMENTE se ela tiver sido preenchida no DTO
         if (dados.getSenha() != null && !dados.getSenha().isBlank()) {
             usuario.setSenha(encoder.encode(dados.getSenha()));
         }
@@ -147,6 +144,7 @@ public class UsuarioService {
                 usuario.getEmail(),
                 usuario.getIdade(),
                 usuario.getPeso(),
+                usuario.getAltura(),
                 usuario.getAcesso(),
                 usuario.getStatus()
         );

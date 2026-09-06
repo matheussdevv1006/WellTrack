@@ -4,10 +4,12 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.welltrack.Enum.Categoria;
+import com.welltrack.model.Alimento;
 
-public interface Alimento {
+public interface AlimentoRepository extends JpaRepository<Alimento, Long> {
 	// 1. Busca por nome no catálogo/dicionário (Paginado)
     Page<Alimento> findByNomeContainingIgnoreCase(String nome, Pageable pageable);
 

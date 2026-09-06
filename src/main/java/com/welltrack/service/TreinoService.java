@@ -1,9 +1,9 @@
 package com.welltrack.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,40 +19,33 @@ import com.welltrack.repository.UsuarioRepository;
 @Service
 public class TreinoService {
 
-    @Autowired
-    private TreinoRepository treinoRepository;
+    private final TreinoRepository treinoRepository;
+    private final TipoTreinoRepository tipoTreinoRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private TipoTreinoRepository tipoTreinoRepository;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
+    // Injeção por construtor
+    public TreinoService(TreinoRepository treinoRepository,
+                         TipoTreinoRepository tipoTreinoRepository,
+                         UsuarioRepository usuarioRepository) {
+        this.treinoRepository = treinoRepository;
+        this.tipoTreinoRepository = tipoTreinoRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
     // CADASTRAR TREINO
     @Transactional
-    public TreinoResponseDTO cadastrarTreino(
-            Long usuarioId,
-            TreinoRequestDTO dados) {
+    public TreinoResponseDTO cadastrarTreino(Long usuarioId, TreinoRequestDTO dados) {
 
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() ->
-                        new RuntimeException("Usuário não encontrado.")
-                );
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
 
         TipoTreino tipoTreino = tipoTreinoRepository.findById(dados.getTipoTreinoId())
-                .orElseThrow(() ->
-                        new RuntimeException("Tipo de treino não encontrado.")
-                );
+                .orElseThrow(() -> new RuntimeException("Tipo de treino não encontrado."));
 
-        BigDecimal duracaoHoras = dados.getDuracao()
-                .divide(BigDecimal.valueOf(60));
-
-        BigDecimal caloriasGastas = tipoTreino.getCaloriasPorHora()
-                .multiply(duracaoHoras);
+        // Cálculo seguro de calorias aplicado no cadastro
+        BigDecimal caloriasGastas = calcularCalorias(tipoTreino.getCaloriasPorHora(), dados.getDuracao());
 
         Treino treino = new Treino();
-
         treino.setUsuario(usuario);
         treino.setTipoTreino(tipoTreino);
         treino.setDuracao(dados.getDuracao());
@@ -65,20 +58,18 @@ public class TreinoService {
         return converterParaResponse(treinoSalvo);
     }
 
-
     // BUSCAR TREINO POR ID
+    @Transactional(readOnly = true)
     public TreinoResponseDTO buscarPorId(Long id) {
 
         Treino treino = treinoRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Treino não encontrado.")
-                );
+                .orElseThrow(() -> new RuntimeException("Treino não encontrado."));
 
         return converterParaResponse(treino);
     }
 
-
     // LISTAR TODOS OS TREINOS
+    @Transactional(readOnly = true)
     public List<TreinoResponseDTO> listarTodos() {
 
         return treinoRepository.findAll()
@@ -87,29 +78,18 @@ public class TreinoService {
                 .toList();
     }
 
-
     // ATUALIZAR TREINO
     @Transactional
-    public TreinoResponseDTO atualizarTreino(
-            Long id,
-            TreinoRequestDTO dados) {
+    public TreinoResponseDTO atualizarTreino(Long id, TreinoRequestDTO dados) {
 
         Treino treino = treinoRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Treino não encontrado.")
-                );
+                .orElseThrow(() -> new RuntimeException("Treino não encontrado."));
 
-        TipoTreino tipoTreino = tipoTreinoRepository.findById(
-                dados.getTipoTreinoId()
-        ).orElseThrow(() ->
-                new RuntimeException("Tipo de treino não encontrado.")
-        );
+        TipoTreino tipoTreino = tipoTreinoRepository.findById(dados.getTipoTreinoId())
+                .orElseThrow(() -> new RuntimeException("Tipo de treino não encontrado."));
 
-        BigDecimal duracaoHoras = dados.getDuracao()
-                .divide(BigDecimal.valueOf(60));
-
-        BigDecimal caloriasGastas = tipoTreino.getCaloriasPorHora()
-                .multiply(duracaoHoras);
+        // Cálculo seguro de calorias aplicado na atualização
+        BigDecimal caloriasGastas = calcularCalorias(tipoTreino.getCaloriasPorHora(), dados.getDuracao());
 
         treino.setTipoTreino(tipoTreino);
         treino.setDuracao(dados.getDuracao());
@@ -122,19 +102,23 @@ public class TreinoService {
         return converterParaResponse(treinoAtualizado);
     }
 
-
     // EXCLUIR TREINO
     @Transactional
     public void excluirTreino(Long id) {
 
         Treino treino = treinoRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Treino não encontrado.")
-                );
+                .orElseThrow(() -> new RuntimeException("Treino não encontrado."));
 
         treinoRepository.delete(treino);
     }
 
+    // MÉTODO AUXILIAR PARA CÁLCULO SEGURO DE CALORIAS
+    private BigDecimal calcularCalorias(BigDecimal caloriasPorHora, BigDecimal duracaoMinutos) {
+        // Divide por 60 especificando escala 4 e arredondamento HALF_UP
+        BigDecimal duracaoHoras = duracaoMinutos.divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
+        // Multiplica pelas calorias do tipo e arredonda o resultado para 2 casas decimais
+        return caloriasPorHora.multiply(duracaoHoras).setScale(2, RoundingMode.HALF_UP);
+    }
 
     // CONVERTER ENTITY PARA RESPONSE DTO
     private TreinoResponseDTO converterParaResponse(Treino treino) {

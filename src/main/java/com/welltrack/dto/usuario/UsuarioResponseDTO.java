@@ -18,6 +18,7 @@ public class UsuarioResponseDTO {
 	    private String email;
 	    private Integer idade;
 	    private BigDecimal peso;
+	    private BigDecimal altura;
 	    private Acesso acesso;
 	    private Status status;
 }
