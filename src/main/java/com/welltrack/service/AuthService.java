@@ -9,24 +9,28 @@ import com.welltrack.dto.auth.LoginRequestDTO;
 import com.welltrack.dto.auth.LoginResponseDTO;
 import com.welltrack.model.Usuario;
 import com.welltrack.repository.UsuarioRepository;
+import com.welltrack.security.JwtService;
 
 @Service
 public class AuthService {
 
     private final UsuarioRepository repository;
     private final PasswordEncoder encoder;
+    private final JwtService jwtService;
 
-    // Injeção por construtor: ideal para testes unitários com Mockito
-    public AuthService(UsuarioRepository repository, PasswordEncoder encoder) {
+    // Injeção por construtor com o JwtService
+    public AuthService(UsuarioRepository repository, PasswordEncoder encoder, JwtService jwtService) {
         this.repository = repository;
         this.encoder = encoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional(readOnly = true)
     public LoginResponseDTO logar(LoginRequestDTO loginDados) {
 
-        // 1. Busca o usuário por e-mail
-        Usuario usuario = repository.findByEmail(loginDados.getEmail())
+        // 1. Normaliza o e-mail e busca no banco
+        String emailClean = loginDados.getEmail().trim().toLowerCase();
+        Usuario usuario = repository.findByEmail(emailClean)
                 .orElseThrow(() -> new RuntimeException("E-mail ou senha inválidos."));
 
         // 2. Valida se a conta do usuário está ativa
@@ -34,13 +38,13 @@ public class AuthService {
             throw new RuntimeException("Conta inativa. Entre em contato com o suporte.");
         }
 
-        // 3. Valida se a senha bate com a hash BCrypt salva no banco
+        // 3. Valida se a senha bate com o hash BCrypt
         if (!encoder.matches(loginDados.getSenha(), usuario.getSenha())) {
             throw new RuntimeException("E-mail ou senha inválidos.");
         }
 
-        // Futuramente aqui será chamado o serviço do JWT (ex: jwtTokenProvider.gerarToken(usuario))
-        String token = "TOKEN_AQUI";
+        // 4. Gera o Token JWT real utilizando os dados do usuário
+        String token = jwtService.gerarToken(usuario);
 
         return new LoginResponseDTO(token);
     }

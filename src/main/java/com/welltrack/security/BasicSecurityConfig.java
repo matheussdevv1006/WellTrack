@@ -11,10 +11,17 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class BasicSecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthFilter;
+
+    public BasicSecurityConfig(JwtAuthenticationFilter jwtAuthFilter) {
+        this.jwtAuthFilter = jwtAuthFilter;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -42,12 +49,10 @@ public class BasicSecurityConfig {
             .sessionManagement(session -> 
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Rotas públicas para cadastro e login no WellTrack
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/usuarios/cadastrar").permitAll()
-                // Todas as outras rotas exigem autenticação
                 .anyRequest().authenticated())
-            .httpBasic(basic -> {});
+            // Registra o filtro JWT antes da validação padrão
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
