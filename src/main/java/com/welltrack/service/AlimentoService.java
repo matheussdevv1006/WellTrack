@@ -12,19 +12,28 @@ import com.welltrack.dto.alimento.AlimentoRequestDTO;
 import com.welltrack.dto.alimento.AlimentoResponseDTO;
 import com.welltrack.model.Alimento;
 import com.welltrack.repository.AlimentoRepository;
+import com.welltrack.repository.ItemAlimentacaoRepository;
 
 @Service
 public class AlimentoService {
 
     private final AlimentoRepository repository;
+    private final ItemAlimentacaoRepository itemAlimentacaoRepository;
 
-    public AlimentoService(AlimentoRepository repository) {
+    // Injeção por construtor
+    public AlimentoService(AlimentoRepository repository, ItemAlimentacaoRepository itemAlimentacaoRepository) {
         this.repository = repository;
+        this.itemAlimentacaoRepository = itemAlimentacaoRepository;
     }
 
     // CADASTRAR ALIMENTO
     @Transactional
     public AlimentoResponseDTO cadastrarAlimento(AlimentoRequestDTO dados) {
+        // Validação: impede cadastrar alimentos com nomes repetidos
+        if (repository.findByNomeContainingIgnoreCase(dados.getNome(), Pageable.unpaged()).hasContent()) {
+            throw new RuntimeException("Já existe um alimento cadastrado com esse nome.");
+        }
+
         Alimento alimento = new Alimento();
         alimento.setNome(dados.getNome());
         alimento.setCategoria(dados.getCategoria());
@@ -67,6 +76,20 @@ public class AlimentoService {
                 .stream()
                 .map(this::converterParaResponse)
                 .toList();
+    }
+
+    // EXCLUIR ALIMENTO DO CATÁLOGO (COM CHECAGEM DE INTEGRIDADE)
+    @Transactional
+    public void excluirAlimento(Long id) {
+        Alimento alimento = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Alimento não encontrado."));
+
+        // Proteção contra erro de Chave Estrangeira do MySQL
+        if (!itemAlimentacaoRepository.findByAlimento(alimento).isEmpty()) {
+            throw new RuntimeException("Este alimento não pode ser excluído pois já está presente em históricos de refeições de usuários.");
+        }
+
+        repository.delete(alimento);
     }
 
     // CONVERTER ENTIDADE PARA RESPONSE DTO

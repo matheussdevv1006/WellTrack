@@ -44,11 +44,16 @@ public class SonoService {
         return converterParaResponse(salvo);
     }
 
-    // BUSCAR POR ID
+ // BUSCAR SONO POR ID (Com validação)
     @Transactional(readOnly = true)
-    public SonoResponseDTO buscarPorId(Long id) {
+    public SonoResponseDTO buscarPorId(Long id, Long usuarioId) {
         Sono sono = sonoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Registro de sono não encontrado."));
+
+        if (!sono.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para visualizar este registro.");
+        }
+
         return converterParaResponse(sono);
     }
 
@@ -62,11 +67,15 @@ public class SonoService {
                 .map(this::converterParaResponse);
     }
 
-    // EXCLUIR REGISTRO
+ // EXCLUIR REGISTRO DE SONO (Com validação)
     @Transactional
-    public void excluirRegistro(Long id) {
+    public void excluirRegistro(Long id, Long usuarioId) {
         Sono sono = sonoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Registro de sono não encontrado."));
+
+        if (!sono.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para excluir este registro.");
+        }
 
         sonoRepository.delete(sono);
     }

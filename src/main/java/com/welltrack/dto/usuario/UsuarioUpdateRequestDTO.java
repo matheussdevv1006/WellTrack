@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,9 +31,11 @@ public class UsuarioUpdateRequestDTO {
     private Integer idade;
 
     @NotNull(message = "O peso é obrigatório")
+    @Positive(message = "O peso deve ser um valor positivo")
     private BigDecimal peso;
 
     @NotNull(message = "A altura é obrigatória")
+    @Positive(message = "A altura deve ser uma valor positivo")
     private BigDecimal altura;
 
   

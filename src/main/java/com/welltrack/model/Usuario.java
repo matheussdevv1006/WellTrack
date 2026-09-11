@@ -94,8 +94,6 @@ public class Usuario {
     @Column(nullable = false)
     private Status status;
 
-    @Column(length = 500)
-    private String token;
     
     //status, acesso senha altura peso idade email nome
 }

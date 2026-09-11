@@ -50,11 +50,16 @@ public class MetaService {
         return converterParaResponse(metaSalva);
     }
 
-    // BUSCAR META POR ID
+ // BUSCAR META POR ID (Com validação)
     @Transactional(readOnly = true)
-    public MetaResponseDTO buscarPorId(Long id) {
+    public MetaResponseDTO buscarPorId(Long id, Long usuarioId) {
         Meta meta = metaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Meta não encontrada."));
+
+        if (!meta.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para visualizar esta meta.");
+        }
+
         return converterParaResponse(meta);
     }
 
@@ -80,11 +85,15 @@ public class MetaService {
                 .toList();
     }
 
-    // ATUALIZAR STATUS DA META
+ // ATUALIZAR STATUS DA META (Com validação)
     @Transactional
-    public MetaResponseDTO atualizarStatus(Long id, StatusMeta novoStatus) {
+    public MetaResponseDTO atualizarStatus(Long id, Long usuarioId, StatusMeta novoStatus) {
         Meta meta = metaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Meta não encontrada."));
+
+        if (!meta.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para alterar esta meta.");
+        }
 
         meta.setStatus(novoStatus);
         Meta metaAtualizada = metaRepository.save(meta);
@@ -92,11 +101,15 @@ public class MetaService {
         return converterParaResponse(metaAtualizada);
     }
 
-    // EXCLUIR META
+ // EXCLUIR META (Com validação)
     @Transactional
-    public void excluirMeta(Long id) {
+    public void excluirMeta(Long id, Long usuarioId) {
         Meta meta = metaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Meta não encontrada."));
+
+        if (!meta.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para excluir esta meta.");
+        }
 
         metaRepository.delete(meta);
     }

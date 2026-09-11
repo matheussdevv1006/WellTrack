@@ -8,8 +8,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.welltrack.dto.Progresso.ProgressoResponseDTO;
 import com.welltrack.dto.Progresso.ProgressoRequestDTO;
+import com.welltrack.dto.Progresso.ProgressoResponseDTO;
 import com.welltrack.model.Progresso;
 import com.welltrack.model.Usuario;
 import com.welltrack.repository.ProgressoRepository;
@@ -33,7 +33,7 @@ public class ProgressoService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
 
-        // Se já existir registro no mesmo dia, podemos lançar erro ou atualizar
+        // Se já existir registro no mesmo dia, lança exceção
         progressoRepository.findByUsuarioAndDataRegistro(usuario, dados.getDataRegistro())
                 .ifPresent(p -> {
                     throw new RuntimeException("Já existe um registro de progresso para a data informada.");
@@ -49,6 +49,19 @@ public class ProgressoService {
 
         Progresso salvo = progressoRepository.save(progresso);
         return converterParaResponse(salvo);
+    }
+
+    // BUSCAR PROGRESSO POR ID (Com validação de segurança)
+    @Transactional(readOnly = true)
+    public ProgressoResponseDTO buscarPorId(Long id, Long usuarioId) {
+        Progresso progresso = progressoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Registro de progresso não encontrado."));
+
+        if (!progresso.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para visualizar este registro.");
+        }
+
+        return converterParaResponse(progresso);
     }
 
     // BUSCAR HISTÓRICO PAGINADO (TELA/TABELA)
@@ -85,11 +98,15 @@ public class ProgressoService {
         return converterParaResponse(maisRecente);
     }
 
-    // EXCLUIR REGISTRO DE PROGRESSO
+    // EXCLUIR PROGRESSO (Com validação de segurança)
     @Transactional
-    public void excluirProgresso(Long id) {
+    public void excluirProgresso(Long id, Long usuarioId) {
         Progresso progresso = progressoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Registro de progresso não encontrado."));
+
+        if (!progresso.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para excluir este registro.");
+        }
 
         progressoRepository.delete(progresso);
     }

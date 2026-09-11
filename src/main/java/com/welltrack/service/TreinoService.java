@@ -79,11 +79,17 @@ public class TreinoService {
     }
 
     // ATUALIZAR TREINO
+ // ATUALIZAR TREINO (com recebimento do usuarioId e validação de posse)
     @Transactional
-    public TreinoResponseDTO atualizarTreino(Long id, TreinoRequestDTO dados) {
+    public TreinoResponseDTO atualizarTreino(Long id, Long usuarioId, TreinoRequestDTO dados) {
 
         Treino treino = treinoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Treino não encontrado."));
+
+        // Validação de segurança: garante que o treino pertence ao usuário logado
+        if (!treino.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para alterar este treino.");
+        }
 
         TipoTreino tipoTreino = tipoTreinoRepository.findById(dados.getTipoTreinoId())
                 .orElseThrow(() -> new RuntimeException("Tipo de treino não encontrado."));
@@ -102,12 +108,16 @@ public class TreinoService {
         return converterParaResponse(treinoAtualizado);
     }
 
-    // EXCLUIR TREINO
+ // 2. Na EXCLUSÃO
     @Transactional
-    public void excluirTreino(Long id) {
-
+    public void excluirTreino(Long id, Long usuarioId) {
         Treino treino = treinoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Treino não encontrado."));
+
+        // VALIDAÇÃO AQUI
+        if (!treino.getUsuario().getId().equals(usuarioId)) {
+            throw new RuntimeException("Acesso negado: Você não tem permissão para excluir este treino.");
+        }
 
         treinoRepository.delete(treino);
     }
