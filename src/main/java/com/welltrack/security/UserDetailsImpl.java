@@ -48,7 +48,7 @@ public class UserDetailsImpl implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return usuario.getStatus() == com.welltrack.Enum.Status.ATIVO;
     }
 
     public Usuario getUsuario() {

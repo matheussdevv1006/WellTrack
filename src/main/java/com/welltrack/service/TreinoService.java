@@ -58,7 +58,34 @@ public class TreinoService {
         return converterParaResponse(treinoSalvo);
     }
 
-    // BUSCAR TREINO POR ID
+    @Transactional(readOnly = true)
+    public TreinoResponseDTO buscarPorId(Long id, Long usuarioId) {
+        Treino treino = treinoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Treino não encontrado."));
+        validarDono(treino.getUsuario(), usuarioId);
+        return converterParaResponse(treino);
+    }
+
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<TreinoResponseDTO> listarPorUsuarioPaginado(Long usuarioId, org.springframework.data.domain.Pageable pageable) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+        return treinoRepository.findByUsuario(usuario, pageable).map(this::converterParaResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<TreinoResponseDTO> buscarPorPeriodo(Long usuarioId, java.time.LocalDateTime inicio, java.time.LocalDateTime fim, org.springframework.data.domain.Pageable pageable) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+        if (fim.isBefore(inicio)) throw new RuntimeException("O fim não pode ser anterior ao início.");
+        return treinoRepository.findByUsuarioAndDataHoraBetween(usuario, inicio, fim, pageable).map(this::converterParaResponse);
+    }
+
+    private void validarDono(Usuario usuario, Long usuarioId) {
+        if (!usuario.getId().equals(usuarioId)) throw new RuntimeException("Acesso negado.");
+    }
+
+
     @Transactional(readOnly = true)
     public TreinoResponseDTO buscarPorId(Long id) {
 

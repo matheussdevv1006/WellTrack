@@ -82,6 +82,13 @@ public class AlimentacaoService {
         return converterParaResponse(alimentacao);
     }
 
+    @Transactional(readOnly = true)
+    public AlimentacaoResponseDTO buscarPorId(Long id, Long usuarioId) {
+        Alimentacao a = alimentacaoRepository.findById(id).orElseThrow(() -> new RuntimeException("Refeição não encontrada."));
+        if (!a.getUsuario().getId().equals(usuarioId)) throw new RuntimeException("Acesso negado.");
+        return converterParaResponse(a);
+    }
+
     // HISTÓRICO PAGINADO
     @Transactional(readOnly = true)
     public Page<AlimentacaoResponseDTO> listarPorUsuarioPaginado(Long usuarioId, Pageable pageable) {
@@ -99,6 +106,13 @@ public class AlimentacaoService {
                 .orElseThrow(() -> new RuntimeException("Refeição não encontrada."));
 
         alimentacaoRepository.delete(alimentacao);
+    }
+
+    @Transactional
+    public void excluirRefeicao(Long id, Long usuarioId) {
+        Alimentacao a = alimentacaoRepository.findById(id).orElseThrow(() -> new RuntimeException("Refeição não encontrada."));
+        if (!a.getUsuario().getId().equals(usuarioId)) throw new RuntimeException("Acesso negado.");
+        alimentacaoRepository.delete(a);
     }
 
     // CONVERTER E CALCULAR REGRA DE TRÊS DAS CALORIAS
